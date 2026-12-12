@@ -4,8 +4,8 @@ window.STUDY_CONFIG = {
   // כתובת ה-Web App של Apps Script (ראו README). אם ריק, התשובות נשמרות רק במכשיר.
   scriptUrl: "https://script.google.com/macros/s/AKfycbybGJCp6QfJXush46YWusVoEwkY54iUjSkYoKgwY23T7bXs-innsKS1tvU7xJx9tf8O/exec",
 
-  // קודי הדגימות בני שלוש הספרות. חייבים להיות 7 קודים שונים, בדיוק כמו על הרצועות.
-  codes: ["810", "853", "525", "420", "865", "764", "144"],
+  // מספרי הדגימות, בסדר שבו כולם מריחים. איזה בושם מאחורי כל מספר: רק בטבלת המפתח של החוקרים.
+  codes: ["1", "2", "3", "4", "5", "6", "7"],
 
   // תיאורי הריח למטלת ההתאמה. הסדר והאותיות כמו בשאלון.
   descriptions: [

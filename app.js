@@ -26,16 +26,6 @@
   }
   var S = (/[?&]reset=1/.test(location.search) ? null : load()) || fresh();
 
-  // Williams design for an odd number of samples: 2N sequences, balanced for first-order carryover.
-  function williamsOrder(participant) {
-    var base = [0], lo = 1, hi = N - 1;
-    while (base.length < N) { base.push(lo++); if (base.length < N) base.push(hi--); }
-    var k = (participant - 1) % (2 * N);
-    var row = base.map(function (b) { return (b + (k % N)) % N; });
-    if (k >= N) row.reverse();
-    return row.map(function (i) { return C.codes[i]; });
-  }
-
   // ---------- helpers ----------
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function radios(name, items, cls) {
@@ -66,7 +56,7 @@
     var resume = S.participant ? '<button class="btn ghost" id="restart">התחלה מחדש (משתתף/ת חדש/ה)</button>' : "";
     app.innerHTML =
       '<div class="card"><h1>שלום, ותודה על ההשתתפות</h1>' +
-      "<p>כל דגימה מסומנת בקוד בן שלוש ספרות, ושמות הבשמים לא ייחשפו. אין תשובות נכונות או שגויות: אנחנו מתעניינים בתחושה שלכם.</p>" +
+      "<p>כל דגימה מסומנת במספר, ושמות הבשמים לא ייחשפו. אין תשובות נכונות או שגויות: אנחנו מתעניינים בתחושה שלכם.</p>" +
       "<p>אפשר להפסיק בכל שלב. השאלון אנונימי ומזוהה במספר משתתף בלבד.</p>" +
       '<p class="muted">לא משתתפים במחקר אם יש אלרגיה לבשמים, אסתמה או הצטננות היום.</p>' +
       '<label class="check"><input type="checkbox" id="consent"><span>קראתי, אני בן/בת 18 ומעלה, ואני מסכים/ה להשתתף.</span></label>' +
@@ -99,7 +89,7 @@
       if (!(pid >= 1 && pid <= 999)) return setErr("נא למלא מספר משתתף.");
       if (!d.gender || !d.smoker || !d.cold || !d.freq || isNaN(age)) return setErr("נא לענות על כל השאלות.");
       if (age < 18) return setErr("המחקר מיועד לבני/ות 18 ומעלה.");
-      S.participant = pid; S.demo = d; S.order = williamsOrder(pid); S.sampleIdx = 0; S.samples = [];
+      S.participant = pid; S.demo = d; S.order = C.codes.slice(); S.sampleIdx = 0; S.samples = [];
       go("sample");
     });
   };
@@ -108,20 +98,16 @@
     var i = S.sampleIdx, code = S.order[i];
     progress("דגימה " + (i + 1) + " מתוך " + N, 0.1 + 0.75 * (i / N));
     app.innerHTML =
-      '<div class="card"><p class="muted">דגימה ' + (i + 1) + " מתוך " + N + "</p>" +
-      "<p>קחו את הדגימה עם הקוד:</p><div class=\"big-code\">" + esc(code) + "</div>" +
-      '<div class="q"><label class="label" for="code">הקלידו את הקוד שכתוב על הדגימה שבידכם</label><input type="text" id="code" class="code-input" inputmode="numeric" maxlength="3" autocomplete="off"></div>' +
-      '<p class="muted">הריחו את הדגימה כמה שניות וענו על השאלות.</p>' +
+      '<div class="card"><p class="muted">' + (i + 1) + " מתוך " + N + "</p>" +
+      "<p>הריחו עכשיו את דגימה מספר</p><div class=\"big-code\">" + esc(code) + "</div>" +
+      '<p class="muted">הריחו כמה שניות וענו על השאלות.</p>' +
       '<div class="q"><span class="label">1. כמה הבושם טוב בעיניך?</span>' + radios("rating", [1, 2, 3, 4, 5].map(function (n) { return { v: n, t: n }; }), "row") +
       '<div class="scale-ends"><span>1 גרוע מאוד</span><span>5 מצוין</span></div></div>' +
       '<div class="q"><span class="label">2. מה התחושה שלך כלפי הבושם?</span>' + radios("feeling", FEELINGS.map(function (f) { return { v: f.v, t: f.t }; })) + "</div>" +
       '<div class="q"><span class="label">3. מתי היית לובש/ת את הבושם הזה? <span class="muted">(אפשר לסמן את שתיהן)</span></span>' + checks([["day", "ביום"], ["night", "בלילה"]], "two") + "</div>" +
       '<div class="q"><span class="label">4. באיזו עונה הבושם מתאים? <span class="muted">(אפשר לסמן כמה)</span></span>' + checks(SEASONS, "four") + "</div>" +
       '<div class="err"></div><button class="btn" id="next">שמירה והמשך</button></div>';
-    on("#code", "input", function () { setErr(""); });
     on("#next", "click", function () {
-      var typed = app.querySelector("#code").value.trim();
-      if (typed !== code) return setErr("הקוד שהוקלד לא תואם את הדגימה " + code + ". בדקו שאתם מחזיקים את הדגימה הנכונה.");
       var rec = { pos: i + 1, code: code, rating: val("rating"), feeling: val("feeling"), day: checked("day"), night: checked("night"),
         winter: checked("winter"), spring: checked("spring"), summer: checked("summer"), fall: checked("fall"), at: new Date().toISOString() };
       if (!rec.rating || !rec.feeling) return setErr("נא לענות על שאלות 1 ו-2.");
@@ -158,18 +144,18 @@
   screens.matchIntro = function () {
     progress("חלק ג'", 0.88);
     app.innerHTML = '<div class="card"><h2>חלק ג\': התאמת תיאור לבושם</h2>' +
-      "<p>הריחו שוב את כל הדגימות. לכל תיאור, בחרו את קוד הדגימה שהכי מתאימה לו לדעתכם.</p><p>כל קוד מתאים לתיאור אחד בלבד.</p>" +
+      "<p>הריחו שוב את כל הדגימות. לכל תיאור, בחרו את מספר הדגימה שהכי מתאימה לו לדעתכם.</p><p>כל דגימה מתאימה לתיאור אחד בלבד.</p>" +
       '<button class="btn" id="next">המשך</button></div>';
     on("#next", "click", function () { go("match"); });
   };
 
   screens.match = function () {
     progress("חלק ג'", 0.92);
-    var codes = C.codes.slice().sort();
+    var codes = C.codes.slice();
     app.innerHTML = '<div class="card"><h2>איזו דגימה מתאימה לכל תיאור?</h2>' +
       C.descriptions.map(function (d) {
-        return '<div class="match"><div class="d"><b>' + esc(d.id) + ".</b>" + esc(d.text) + '</div><select data-id="' + esc(d.id) + '"><option value="">בחרו קוד…</option>' +
-          codes.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + "</option>"; }).join("") + "</select></div>";
+        return '<div class="match"><div class="d"><b>' + esc(d.id) + ".</b>" + esc(d.text) + '</div><select data-id="' + esc(d.id) + '"><option value="">בחרו דגימה…</option>' +
+          codes.map(function (c) { return '<option value="' + esc(c) + '">דגימה ' + esc(c) + "</option>"; }).join("") + "</select></div>";
       }).join("") + '<div class="err"></div><button class="btn" id="next">שליחה</button></div>';
     var sels = [].slice.call(app.querySelectorAll("select"));
     sels.forEach(function (s) { if (S.matching[s.dataset.id]) s.value = S.matching[s.dataset.id]; });
@@ -181,7 +167,7 @@
     }
     sels.forEach(function (s) { s.addEventListener("change", sync); }); sync();
     on("#next", "click", function () {
-      if (sels.some(function (s) { return !s.value; })) return setErr("נא לבחור קוד לכל תיאור.");
+      if (sels.some(function (s) { return !s.value; })) return setErr("נא לבחור דגימה לכל תיאור.");
       go("submit");
     });
   };
