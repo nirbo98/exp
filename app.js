@@ -66,7 +66,7 @@
     var resume = S.participant ? '<button class="btn ghost" id="restart">התחלה מחדש (משתתף/ת חדש/ה)</button>' : "";
     app.innerHTML =
       '<div class="card"><h1>שלום, ותודה על ההשתתפות</h1>' +
-      "<p>תריחו כמה בשמים על רצועות הרחה. כל רצועה מסומנת בקוד בן שלוש ספרות, ושמות הבשמים לא ייחשפו. אין תשובות נכונות או שגויות: אנחנו מתעניינים בתחושה שלכם.</p>" +
+      "<p>כל דגימה מסומנת בקוד בן שלוש ספרות, ושמות הבשמים לא ייחשפו. אין תשובות נכונות או שגויות: אנחנו מתעניינים בתחושה שלכם.</p>" +
       "<p>אפשר להפסיק בכל שלב. השאלון אנונימי ומזוהה במספר משתתף בלבד.</p>" +
       '<p class="muted">לא משתתפים במחקר אם יש אלרגיה לבשמים, אסתמה או הצטננות היום.</p>' +
       '<label class="check"><input type="checkbox" id="consent"><span>קראתי, אני בן/בת 18 ומעלה, ואני מסכים/ה להשתתף.</span></label>' +
@@ -109,9 +109,9 @@
     progress("דגימה " + (i + 1) + " מתוך " + N, 0.1 + 0.75 * (i / N));
     app.innerHTML =
       '<div class="card"><p class="muted">דגימה ' + (i + 1) + " מתוך " + N + "</p>" +
-      "<p>קחו את הרצועה עם הקוד:</p><div class=\"big-code\">" + esc(code) + "</div>" +
-      '<div class="q"><label class="label" for="code">הקלידו את הקוד שכתוב על הרצועה שבידכם</label><input type="text" id="code" class="code-input" inputmode="numeric" maxlength="3" autocomplete="off"></div>' +
-      '<p class="muted">הריחו את הרצועה כמה שניות וענו על השאלות.</p>' +
+      "<p>קחו את הדגימה עם הקוד:</p><div class=\"big-code\">" + esc(code) + "</div>" +
+      '<div class="q"><label class="label" for="code">הקלידו את הקוד שכתוב על הדגימה שבידכם</label><input type="text" id="code" class="code-input" inputmode="numeric" maxlength="3" autocomplete="off"></div>' +
+      '<p class="muted">הריחו את הדגימה כמה שניות וענו על השאלות.</p>' +
       '<div class="q"><span class="label">1. כמה הבושם טוב בעיניך?</span>' + radios("rating", [1, 2, 3, 4, 5].map(function (n) { return { v: n, t: n }; }), "row") +
       '<div class="scale-ends"><span>1 גרוע מאוד</span><span>5 מצוין</span></div></div>' +
       '<div class="q"><span class="label">2. מה התחושה שלך כלפי הבושם?</span>' + radios("feeling", FEELINGS.map(function (f) { return { v: f.v, t: f.t }; })) + "</div>" +
@@ -121,7 +121,7 @@
     on("#code", "input", function () { setErr(""); });
     on("#next", "click", function () {
       var typed = app.querySelector("#code").value.trim();
-      if (typed !== code) return setErr("הקוד שהוקלד לא תואם את הרצועה " + code + ". בדקו שאתם מחזיקים את הרצועה הנכונה.");
+      if (typed !== code) return setErr("הקוד שהוקלד לא תואם את הדגימה " + code + ". בדקו שאתם מחזיקים את הדגימה הנכונה.");
       var rec = { pos: i + 1, code: code, rating: val("rating"), feeling: val("feeling"), day: checked("day"), night: checked("night"),
         winter: checked("winter"), spring: checked("spring"), summer: checked("summer"), fall: checked("fall"), at: new Date().toISOString() };
       if (!rec.rating || !rec.feeling) return setErr("נא לענות על שאלות 1 ו-2.");
@@ -143,7 +143,7 @@
     progress("הפסקה", 0.1 + 0.75 * (S.sampleIdx / N));
     app.innerHTML = '<div class="card"><h2>' + (long ? "הפסקה של 5 דקות" : "הפסקה קצרה") + "</h2>" +
       (long ? "<p>צאו מהחדר לאוויר נקי, כדי שחוש הריח ינוח. השאירו את הטלפון פתוח על המסך הזה.</p>"
-            : "<p>הניחו את הרצועה בצד. בינתיים הריחו את עור היד או אוויר נקי.</p>") +
+            : "<p>הניחו את הדגימה בצד. בינתיים הריחו את עור היד או אוויר נקי.</p>") +
       '<div class="timer" id="t"></div><button class="btn" id="next" disabled>לדגימה הבאה</button></div>';
     var t = document.getElementById("t"), b = document.getElementById("next");
     function upd() {
@@ -158,7 +158,7 @@
   screens.matchIntro = function () {
     progress("חלק ג'", 0.88);
     app.innerHTML = '<div class="card"><h2>חלק ג\': התאמת תיאור לבושם</h2>' +
-      "<p>הריחו שוב את כל הרצועות. לכל תיאור, בחרו את קוד הרצועה שהכי מתאימה לו לדעתכם.</p><p>כל קוד מתאים לתיאור אחד בלבד.</p>" +
+      "<p>הריחו שוב את כל הדגימות. לכל תיאור, בחרו את קוד הדגימה שהכי מתאימה לו לדעתכם.</p><p>כל קוד מתאים לתיאור אחד בלבד.</p>" +
       '<button class="btn" id="next">המשך</button></div>';
     on("#next", "click", function () { go("match"); });
   };
@@ -166,7 +166,7 @@
   screens.match = function () {
     progress("חלק ג'", 0.92);
     var codes = C.codes.slice().sort();
-    app.innerHTML = '<div class="card"><h2>איזו רצועה מתאימה לכל תיאור?</h2>' +
+    app.innerHTML = '<div class="card"><h2>איזו דגימה מתאימה לכל תיאור?</h2>' +
       C.descriptions.map(function (d) {
         return '<div class="match"><div class="d"><b>' + esc(d.id) + ".</b>" + esc(d.text) + '</div><select data-id="' + esc(d.id) + '"><option value="">בחרו קוד…</option>' +
           codes.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + "</option>"; }).join("") + "</select></div>";
