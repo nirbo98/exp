@@ -53,11 +53,11 @@
 
   screens.welcome = function () {
     progress("", 0);
-    var resume = S.participant ? '<button class="btn ghost" id="restart">התחלה מחדש (משתתף/ת חדש/ה)</button>' : "";
+    var resume = S.started ? '<button class="btn ghost" id="restart">התחלה מחדש (משתתף/ת חדש/ה)</button>' : "";
     app.innerHTML =
       '<div class="card"><h1>שלום, ותודה על ההשתתפות</h1>' +
       "<p>כל דגימה מסומנת במספר, ושמות הבשמים לא ייחשפו. אין תשובות נכונות או שגויות: אנחנו מתעניינים בתחושה שלכם.</p>" +
-      "<p>אפשר להפסיק בכל שלב. השאלון אנונימי ומזוהה במספר משתתף בלבד.</p>" +
+      "<p>אפשר להפסיק בכל שלב. השאלון אנונימי.</p>" +
       '<p class="muted">לא משתתפים במחקר אם יש אלרגיה לבשמים, אסתמה או הצטננות היום.</p>' +
       '<label class="check"><input type="checkbox" id="consent"><span>קראתי, אני בן/בת 18 ומעלה, ואני מסכים/ה להשתתף.</span></label>' +
       '<button class="btn" id="next" disabled>התחלה</button>' + resume + "</div>";
@@ -70,7 +70,6 @@
     progress("חלק א'", 0.05);
     app.innerHTML =
       '<div class="card"><h2>חלק א\': פרטים כלליים</h2>' +
-      '<div class="q"><label class="label" for="pid">מספר משתתף (קיבלתם מהחוקר/ת)</label><input type="number" id="pid" inputmode="numeric" min="1" max="999"></div>' +
       '<div class="q"><span class="label">מגדר</span>' + radios("gender", [{ v: "female", t: "אישה" }, { v: "male", t: "גבר" }, { v: "other", t: "אחר / מעדיף/ה לא לציין" }]) + "</div>" +
       '<div class="q"><label class="label" for="age">גיל</label><input type="number" id="age" inputmode="numeric" min="18" max="99"></div>' +
       '<div class="q"><span class="label">האם את/ה מעשן/ת?</span>' + radios("smoker", [{ v: 1, t: "כן" }, { v: 0, t: "לא" }], "two") + "</div>" +
@@ -83,13 +82,11 @@
       });
     });
     on("#next", "click", function () {
-      var pid = parseInt(app.querySelector("#pid").value, 10);
       var age = parseInt(app.querySelector("#age").value, 10);
       var d = { gender: val("gender"), age: age, smoker: val("smoker"), cold: val("cold"), freq: val("freq") };
-      if (!(pid >= 1 && pid <= 999)) return setErr("נא למלא מספר משתתף.");
       if (!d.gender || !d.smoker || !d.cold || !d.freq || isNaN(age)) return setErr("נא לענות על כל השאלות.");
       if (age < 18) return setErr("המחקר מיועד לבני/ות 18 ומעלה.");
-      S.participant = pid; S.demo = d; S.order = C.codes.slice(); S.sampleIdx = 0; S.samples = [];
+      S.participant = ""; S.started = true; S.demo = d; S.order = C.codes.slice(); S.sampleIdx = 0; S.samples = [];
       go("sample");
     });
   };
