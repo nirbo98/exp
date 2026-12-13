@@ -19,7 +19,7 @@ window.STUDY_CONFIG = {
   ],
 
   // זמנים בשניות
-  pauseBetweenSamples: 60,   // הפסקה קצרה בין דגימות
-  breakAfterSample: 4,       // אחרי איזו דגימה יש הפסקה ארוכה
+  pauseBetweenSamples: 15,   // הפסקה קצרה בין דגימות
+  breakAfterSample: 0,       // 0 = בלי הפסקה ארוכה
   longBreak: 300             // אורך ההפסקה הארוכה
 };
